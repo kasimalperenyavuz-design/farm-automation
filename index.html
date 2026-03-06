@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Çiftlik Otomasyonu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" crossorigin src="/assets/index-BDAeIXzv.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B85tnhVg.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Auth View -->
+      <div id="auth-view" class="view active">
+        <div class="auth-container glass-panel">
+          <div class="auth-header">
+            <h1>🌾 Çiftlik Otomasyonu</h1>
+            <p>Sisteme giriş yapın veya yeni çiftlik oluşturun</p>
+          </div>
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form">
+            <div class="form-group">
+              <label for="login-username">Kullanıcı Adı</label>
+              <input type="text" id="login-username" placeholder="kullanici123" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Şifre</label>
+              <input type="password" id="login-password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-primary">Giriş Yap</button>
+            <p style="margin-top: 20px; font-size: 14px; color: var(--text-secondary);">
+              Hesabınız yok mu? <a href="#" id="show-register-btn" style="color: var(--accent-color); text-decoration: none;">Kayıt Olun</a>
+            </p>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="auth-form" style="display: none;">
+            <div class="form-group">
+              <label for="reg-farm-name">Çiftlik Adı</label>
+              <input type="text" id="reg-farm-name" placeholder="Örn: Güneş Çiftliği" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-farm-type">Çiftlik Tipi</label>
+              <select id="reg-farm-type" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                <option value="" disabled selected>-- Seçiniz --</option>
+                <option value="buyukbas_sut">Büyükbaş - Süt</option>
+                <option value="buyukbas_besi">Büyükbaş - Besi</option>
+                <option value="kucukbas">Küçükbaş (Koyun/Keçi)</option>
+                <option value="kanatli">Kanatlı (Tavuk/Hindi)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-username">Kullanıcı Adı</label>
+              <input type="text" id="reg-username" placeholder="Sisteme giriş için" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Şifre</label>
+              <input type="password" id="reg-password" placeholder="En az 6 karakter" required minlength="6"/>
+            </div>
+            <button type="submit" class="btn-primary">Kayıt Ol ve Oturum Aç</button>
+            <p style="margin-top: 20px; font-size: 14px; color: var(--text-secondary);">
+              Zaten hesabınız var mı? <a href="#" id="show-login-btn" style="color: var(--accent-color); text-decoration: none;">Giriş Yapın</a>
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Main Dashboard View (Hidden initially) -->
+      <div id="dashboard-view" class="view">
+        <aside class="sidebar glass-panel">
+          <div class="sidebar-header">
+            <h2 id="display-farm-name">Çiftlik Adı</h2>
+          </div>
+          <nav class="sidebar-nav">
+            <button class="nav-btn" data-target="dashboard-content">📊 Genel Durum</button>
+            <button class="nav-btn" data-target="animals-content">🐄 Hayvanlar</button>
+            <button class="nav-btn" data-target="yield-content">📈 Üretim ve Verim</button>
+            <button class="nav-btn" data-target="vaccines-content">💉 Aşı Takibi</button>
+            <button class="nav-btn" data-target="feeding-content">🌾 Besi Takibi</button>
+            <button class="nav-btn" data-target="finance-content">💰 Finans & Muhasebe</button>
+            <button class="nav-btn" data-target="inventory-content">📦 Stok Yönetimi</button>
+            <button class="nav-btn" data-target="alerts-content">🔔 Uyarılar</button>
+          </nav>
+          <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="theme-toggle-btn" class="nav-btn" style="border: 1px solid rgba(255,255,255,0.1); background: transparent; padding: 10px; border-radius: 8px;">🌙 Tema Değiştir</button>
+            <button id="logout-btn" class="btn-danger">Çıkış Yap</button>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <!-- Dashboard Content -->
+          <section id="dashboard-content" class="content-section active glass-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+              <h2>Genel Durum</h2>
+              <!-- Top Widgets (Tarih, Hava Durumu, Döviz) -->
+              <div class="top-widgets-container" style="display: flex; gap: 15px; margin-bottom: 0;">
+                <div class="widget-card" style="padding: 10px 15px;">
+                  <div class="widget-icon">📅</div>
+                  <div class="widget-info">
+                    <h4>Tarih / Saat</h4>
+                    <p id="widget-datetime">Yükleniyor...</p>
+                  </div>
+                </div>
+                <div class="widget-card" style="padding: 10px 15px;">
+                  <div class="widget-icon" id="widget-weather-icon">🌤️</div>
+                  <div class="widget-info">
+                    <h4>Hava Durumu</h4>
+                    <p id="widget-weather">Yükleniyor...</p>
+                  </div>
+                </div>
+                <div class="widget-card" style="padding: 10px 15px;">
+                  <div class="widget-icon">💵</div>
+                  <div class="widget-info">
+                    <h4>USD / TRY</h4>
+                    <p id="widget-usd">Yükleniyor...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <h3>Toplam Hayvan</h3>
+                <p class="stat-value">142</p>
+              </div>
+              <div class="stat-card alert">
+                <h3>Yaklaşan Aşılar</h3>
+                <p class="stat-value">5</p>
+              </div>
+              <div class="stat-card warning">
+                <h3>Yem Durumu (Ton)</h3>
+                <p class="stat-value">12.5</p>
+              </div>
+            </div>
+            
+            <div class="charts-container" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 30px;">
+              <div class="glass-panel" style="padding: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 16px;">Gelir / Gider Özeti (Son İşlemler)</h3>
+                <div style="position: relative; height: 250px; width: 100%;">
+                  <canvas id="financeChart"></canvas>
+                </div>
+              </div>
+              <div class="glass-panel" style="padding: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 16px;">Hayvan Tür Dağılımı</h3>
+                <div style="position: relative; height: 250px; width: 100%;">
+                  <canvas id="animalChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Animals Content (Placeholder) -->
+          <section id="animals-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Hayvan Kayıtları</h2>
+              <button id="add-animal-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Yeni Kayıt</button>
+            </div>
+            
+            <div id="add-animal-form-container" class="form-container" style="display: none;">
+              <form id="add-animal-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Küpe Numarası</label>
+                    <input type="text" id="animal-tag" required placeholder="TR-12345678" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Tür (Kategori)</label>
+                    <select id="animal-species" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- Dinamik JS doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Irk</label>
+                    <select id="animal-breed" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="" disabled selected>-- Önce Tür Seçiniz --</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Doğum Tarihi / Yaş</label>
+                    <input type="date" id="animal-age" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Ağırlık (kg)</label>
+                    <input type="number" id="animal-weight" required placeholder="Örn: 500" />
+                  </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-animal-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-container glass-panel">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Küpe No</th>
+                    <th>Irk</th>
+                    <th>Doğum Tarihi</th>
+                    <th>Ağırlık</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="animals-table-body">
+                  <!-- JS ile doldurulacak -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Yield Content (Yeni) -->
+          <section id="yield-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Üretim ve Verim Takibi</h2>
+              <button id="add-yield-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Kayıt Ekle</button>
+            </div>
+            
+            <div id="add-yield-form-container" class="form-container" style="display: none;">
+              <form id="add-yield-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Tarih</label>
+                    <input type="date" id="yield-date" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label id="yield-target-label">Hayvan / Sürü</label>
+                    <select id="yield-target" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- JS ile dinamik doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label id="yield-amount-label">Miktar</label>
+                    <input type="number" id="yield-amount" step="0.1" required placeholder="Örn: 15.5" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Notlar</label>
+                    <input type="text" id="yield-notes" placeholder="İsteğe bağlı not..." />
+                  </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-yield-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-container glass-panel">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tarih</th>
+                    <th id="yield-table-target-header">Hayvan/Sürü</th>
+                    <th id="yield-table-amount-header">Miktar</th>
+                    <th>Notlar</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="yields-table-body">
+                  <!-- JS ile doldurulacak -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Vaccines Content -->
+          <section id="vaccines-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Aşı ve Sağlık Takibi</h2>
+              <button id="add-vaccine-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Aşı Kaydı Ekle</button>
+            </div>
+            
+            <div id="add-vaccine-form-container" class="form-container" style="display: none;">
+              <form id="add-vaccine-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Uygulama Hedefi (Hayvan / Grup)</label>
+                    <select id="vaccine-animal" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- JS ile doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Aşı Adı</label>
+                    <select id="vaccine-name" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- JS ile dinamik doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Uygulama Tarihi</label>
+                    <input type="date" id="vaccine-date" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Uygulayan Veteriner</label>
+                    <input type="text" id="vaccine-vet" placeholder="İsteğe bağlı" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Durum</label>
+                    <select id="vaccine-status" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="Tamamlandı">Tamamlandı (Uygulandı)</option>
+                      <option value="Planlandı">Planlandı (İleri Tarihli)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: 15px;">
+                    <input type="checkbox" id="vaccine-repeat" style="width: 20px; height: 20px;" />
+                    <label for="vaccine-repeat" style="margin-bottom: 0;">6 Ay Sonrasına Tekrar Planla (+1 Doz/Oto)</label>
+                  </div>
+                </div>
+                <!-- Vaccine Deduct From Inventory Checkbox -->
+                <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+                  <input type="checkbox" id="vaccine-deduct-stock" style="width: 20px; height: 20px;" checked />
+                  <label for="vaccine-deduct-stock" style="margin-bottom: 0;">Kullanılan dozları aşı stoğundan (Envanter) otomatik düş</label>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-vaccine-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="timeline-container">
+              <h3>Son Uygulanan Aşılar</h3>
+              <div id="vaccine-timeline" class="timeline">
+                <!-- JS ile doldurulacak -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Feeding Content -->
+          <section id="feeding-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Besi ve Yemleme Takibi</h2>
+              <button id="add-feeding-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Rasyon Ekle</button>
+            </div>
+
+            <div id="add-feeding-form-container" class="form-container" style="display: none;">
+              <form id="add-feeding-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Hayvan Grubu / Irk</label>
+                    <select id="feeding-group" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="">-- Grup Seçin --</option>
+                      <option value="Sağmal">Sağmal (Süt Veren)</option>
+                      <option value="Besi">Besi (Et Yönlü)</option>
+                      <option value="Buzağı">Buzağı</option>
+                      <option value="Gebe">Gebe Düve</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Yem Türü</label>
+                    <select id="feeding-type" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- JS ile dinamik doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Günlük Tüketim (kg/hayvan)</label>
+                    <input type="number" id="feeding-amount" step="0.1" required placeholder="Örn: 5.5" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Öğün Sayısı</label>
+                    <input type="number" id="feeding-meals" required placeholder="Örn: 2" />
+                  </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-feeding-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="stats-grid" id="feeding-grid" style="margin-top: 20px;">
+              <!-- JS ile hesaplanıp doldurulacak rasyon kartları -->
+            </div>
+            
+            <div class="glass-panel" style="margin-top: 30px; padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3>Günlük Toplam Tüketim Özeti</h3>
+                <button id="deduct-daily-feed-btn" class="btn-primary" style="width: auto; padding: 8px 16px; background-color: var(--warning-color); color: #000; font-weight: bold;">⚠️ Günün Yemini Stoktan Düş</button>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 14px;">Çiftlikteki hayvan sayılarına göre tahmini günlük yem tüketimi hesaplamaları burada yer alır.</p>
+              <div id="feeding-summary" style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <!-- JS ile doldurulacak -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Finance Content (Yeni) -->
+          <section id="finance-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Finans ve Muhasebe</h2>
+              <button id="add-finance-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Yeni İşlem</button>
+            </div>
+
+            <div id="add-finance-form-container" class="form-container" style="display: none;">
+              <form id="add-finance-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Tarih</label>
+                    <input type="date" id="finance-date" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>İşlem Tipi</label>
+                    <select id="finance-type" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="gelir">Gelir (Kasa Girişi)</option>
+                      <option value="gider">Gider (Kasa Çıkışı)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Kategori</label>
+                    <select id="finance-category" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <!-- JS ile dinamik doldurulacak -->
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Tutar (₺)</label>
+                    <input type="number" id="finance-amount" required placeholder="Örn: 5000" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0; grid-column: 1 / -1;">
+                    <label>Açıklama</label>
+                    <input type="text" id="finance-notes" placeholder="İşlem detayı..." required />
+                  </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-finance-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-container glass-panel">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tarih</th>
+                    <th>Tür</th>
+                    <th>Kategori</th>
+                    <th>Açıklama</th>
+                    <th>Tutar</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-table-body">
+                  <!-- JS ile doldurulacak -->
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="stats-grid" style="margin-top: 20px;">
+              <div class="stat-card" style="border-left: 4px solid var(--success-color);">
+                <h3>Toplam Gelir</h3>
+                <p class="stat-value" id="total-income">0 ₺</p>
+              </div>
+              <div class="stat-card" style="border-left: 4px solid var(--danger-color);">
+                <h3>Toplam Gider</h3>
+                <p class="stat-value" id="total-expense">0 ₺</p>
+              </div>
+              <div class="stat-card" id="net-profit-card" style="border-left: 4px solid var(--accent-color);">
+                <h3>Net Durum (Kâr/Zarar)</h3>
+                <p class="stat-value" id="net-profit">0 ₺</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Inventory Content (Yeni) -->
+          <section id="inventory-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Stok ve Depo Yönetimi</h2>
+              <button id="add-inventory-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">+ Ürün Ekle</button>
+            </div>
+
+            <div id="add-inventory-form-container" class="form-container" style="display: none;">
+              <form id="add-inventory-form" class="auth-form glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Ürün Adı</label>
+                    <input type="text" id="inv-name" required placeholder="Örn: Süt Yemi" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Kategori</label>
+                    <select id="inv-category" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="Yem">Yem</option>
+                      <option value="Aşı/İlaç">Aşı/İlaç</option>
+                      <option value="Ekipman">Ekipman</option>
+                      <option value="Diğer">Diğer</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Miktar</label>
+                    <input type="number" id="inv-quantity" step="0.1" required placeholder="Mevcut Miktar" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Birim</label>
+                    <select id="inv-unit" required style="width: 100%; padding: 12px 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; color: white; font-family: 'Inter', sans-serif; font-size: 16px;">
+                      <option value="kg">Metrik (kg/ton)</option>
+                      <option value="Litre">Sıvı (Litre/ml)</option>
+                      <option value="Adet">Birim (Adet/Kutu)</option>
+                      <option value="Çuval">Ambalaj (Çuval/Paket)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0; grid-column: 1 / -1;">
+                    <label>Kritik Seviye (Bu seviyenin altına düşünce uyar)</label>
+                    <input type="number" id="inv-threshold" step="0.1" required placeholder="Örn: 500" />
+                  </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                  <button type="button" id="cancel-inventory-btn" class="btn-danger" style="width: auto;">İptal</button>
+                  <button type="submit" class="btn-primary" style="width: auto;">Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-container glass-panel">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ürün Adı</th>
+                    <th>Kategori</th>
+                    <th>Mevcut Miktar</th>
+                    <th>Birim</th>
+                    <th>Kritik Seviye</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table-body">
+                  <!-- JS ile doldurulacak -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Alerts Content (Yeni) -->
+          <section id="alerts-content" class="content-section glass-panel">
+            <div class="section-header">
+              <h2>Sistem Uyarıları ve Bildirimler</h2>
+              <button id="refresh-alerts-btn" class="btn-primary" style="width: auto; padding: 10px 20px;">🔄 Yenile</button>
+            </div>
+            <div id="alerts-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
